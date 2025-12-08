@@ -50,10 +50,19 @@ export default function CheckoutPage() {
           router.push('/products')
           return
         }
-        items = cartItems.map((item: any) => ({
-          productId: item.id,
-          quantity: item.quantity
-        }))
+        // Filter out invalid items and map to order items
+        items = cartItems
+          .filter((item: any) => item && item.id && item.quantity && item.quantity > 0)
+          .map((item: any) => ({
+            productId: Number(item.id), // Ensure it's a number
+            quantity: Number(item.quantity) // Ensure it's a number
+          }))
+        
+        if (items.length === 0) {
+          alert('No valid items in cart. Please add products to your cart.')
+          router.push('/products')
+          return
+        }
       }
 
       await API.post('/orders', {
@@ -71,7 +80,8 @@ export default function CheckoutPage() {
       router.push('/account/orders')
     } catch (err: any) {
       console.error('Order error:', err)
-      alert('Failed to place order. Please try again.')
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to place order. Please try again.'
+      alert(errorMessage)
     } finally {
       setLoading(false)
     }

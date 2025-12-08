@@ -29,6 +29,7 @@ public class CustomRequest {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(columnDefinition = "TEXT")
     private String imageUrl;
 
     @NotNull

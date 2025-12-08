@@ -22,7 +22,7 @@ public class ProductController {
 
     @GetMapping
     public Page<Product> list(@RequestParam(defaultValue = "0") int page,
-                              @RequestParam(defaultValue = "12") int size,
+                              @RequestParam(defaultValue = "48") int size,
                               @RequestParam(required = false) Long categoryId) {
         return productService.list(page, size, categoryId);
     }
@@ -30,7 +30,7 @@ public class ProductController {
     @GetMapping("/filter")
     public Page<Product> listWithFilters(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "12") int size,
+            @RequestParam(defaultValue = "48") int size,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,

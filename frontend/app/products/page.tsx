@@ -10,14 +10,14 @@ function ProductsPageContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const page = Number(searchParams.get('page') ?? 0)
-  const size = Number(searchParams.get('size') ?? 12)
-  
+  const size = Number(searchParams.get('size') ?? 48)
+
   const [products, setProducts] = useState<any[]>([])
   const [categories, setCategories] = useState<any[]>([])
   const [materials, setMaterials] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  
+
   // Filter states
   const [filters, setFilters] = useState({
     categoryId: searchParams.get('categoryId') || '',
@@ -26,6 +26,22 @@ function ProductsPageContent() {
     material: searchParams.get('material') || '',
     inStock: searchParams.get('inStock') === 'true',
   })
+
+  const [pageInfo, setPageInfo] = useState({
+    page: 0,
+    totalPages: 0,
+    size: 12
+  })
+
+  const updatePage = (newPage: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", String(newPage));
+    params.set("size", String(size)); // giữ nguyên size
+
+    router.push(`?${params.toString()}`);
+  };
+
+
 
   // Update filters when URL params change
   useEffect(() => {
@@ -63,19 +79,30 @@ function ProductsPageContent() {
       setError(null)
       try {
         const params: any = { page, size }
-        
+
         // Build filter params
         const hasAnyFilter = filters.categoryId || filters.minPrice || filters.maxPrice || filters.material || filters.inStock
-        
+
         if (filters.categoryId) params.categoryId = Number(filters.categoryId)
         if (filters.minPrice) params.minPrice = Number(filters.minPrice)
         if (filters.maxPrice) params.maxPrice = Number(filters.maxPrice)
         if (filters.material) params.material = filters.material
         if (filters.inStock) params.inStock = true
-        
+
         const endpoint = hasAnyFilter ? '/products/filter' : '/products'
         const res = await API.get(endpoint, { params })
-        setProducts(res.data?.content || res.data || [])
+        if (res.data.content) {
+          setProducts(res.data.content)
+          setPageInfo({
+            page: res.data.number,
+            totalPages: res.data.totalPages,
+            size: res.data.size
+          })
+        } else {
+          // fallback nếu API trả về list đơn
+          setProducts(res.data)
+        }
+
       } catch (err: any) {
         console.error('Error fetching products:', err)
         setError(err.message || 'Failed to load products')
@@ -84,7 +111,7 @@ function ProductsPageContent() {
         setLoading(false)
       }
     }
-    
+
     fetchProducts()
   }, [page, size, filters.categoryId, filters.minPrice, filters.maxPrice, filters.material, filters.inStock])
 
@@ -142,7 +169,7 @@ function ProductsPageContent() {
 
   const selectedCategory = categories.find(cat => String(cat.id) === filters.categoryId);
   const pageTitle = selectedCategory ? selectedCategory.name : 'Tất cả sản phẩm';
-  const pageDescription = selectedCategory 
+  const pageDescription = selectedCategory
     ? `Khám phá các sản phẩm trong danh mục ${selectedCategory.name}`
     : 'Khám phá bộ sưu tập thủ công của chúng tôi';
 
@@ -258,10 +285,10 @@ function ProductsPageContent() {
             Hiển thị {products.length} {products.length === 1 ? 'sản phẩm' : 'sản phẩm'}
             {hasActiveFilters && ' (đã lọc)'}
           </div>
-          <ProductGrid products={products.map((p: any) => ({ 
-            id: p.id, 
-            name: p.name, 
-            price: Number(p.price), 
+          <ProductGrid products={products.map((p: any) => ({
+            id: p.id,
+            name: p.name,
+            price: Number(p.price),
             imageUrl: p.imageUrl,
             material: p.material,
             stock: p.stock,
@@ -270,7 +297,62 @@ function ProductsPageContent() {
             createdAt: p.createdAt
           }))} />
         </>
+
       )}
+      {pageInfo.totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-8">
+
+          {/* Trang đầu */}
+          <button
+            disabled={pageInfo.page === 0}
+            onClick={() => updatePage(0)}
+            className="px-3 py-1 border rounded disabled:opacity-40"
+          >
+            «
+          </button>
+
+          {/* Trang trước */}
+          <button
+            disabled={pageInfo.page === 0}
+            onClick={() => updatePage(pageInfo.page - 1)}
+            className="px-3 py-1 border rounded disabled:opacity-40"
+          >
+            ‹
+          </button>
+
+          {/* Danh sách số trang */}
+          {[...Array(pageInfo.totalPages)].map((_, i) => (
+            <button
+              key={i}
+              onClick={() => updatePage(i)}
+              className={`px-3 py-1 border rounded ${i === pageInfo.page ? "bg-black text-white" : ""
+                }`}
+            >
+              {i + 1}
+            </button>
+          ))}
+
+          {/* Trang sau */}
+          <button
+            disabled={pageInfo.page >= pageInfo.totalPages - 1}
+            onClick={() => updatePage(pageInfo.page + 1)}
+            className="px-3 py-1 border rounded disabled:opacity-40"
+          >
+            ›
+          </button>
+
+          {/* Trang cuối */}
+          <button
+            disabled={pageInfo.page >= pageInfo.totalPages - 1}
+            onClick={() => updatePage(pageInfo.totalPages - 1)}
+            className="px-3 py-1 border rounded disabled:opacity-40"
+          >
+            »
+          </button>
+        </div>
+      )}
+
+
     </div>
   )
 }

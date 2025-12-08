@@ -28,7 +28,9 @@ public class OrderService {
 
     @Transactional
     public Order createOrder(String username, OrderDtos.CreateOrderRequest request) {
-        User user = userRepository.findByUsername(username).orElseThrow();
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalStateException("User not found: " + username));
+        
         Order order = new Order();
         order.setUser(user);
         order.setStatus("PENDING");
@@ -40,11 +42,17 @@ public class OrderService {
 
         BigDecimal total = BigDecimal.ZERO;
         for (OrderDtos.CreateOrderItem itemDto : request.getItems()) {
-            Product product = productRepository.findById(itemDto.getProductId()).orElseThrow();
+            Product product = productRepository.findById(itemDto.getProductId())
+                    .orElseThrow(() -> new IllegalStateException("Product not found with id: " + itemDto.getProductId()));
+            
+            // Check if product price is null
+            if (product.getPrice() == null) {
+                throw new IllegalStateException("Product price is not set for product: " + product.getName());
+            }
             
             // Check if product has sufficient stock
             if (product.getStock() == null || product.getStock() < itemDto.getQuantity()) {
-                throw new IllegalStateException("Insufficient stock for product: " + product.getName());
+                throw new IllegalStateException("Insufficient stock for product: " + product.getName() + ". Available: " + (product.getStock() != null ? product.getStock() : 0) + ", Requested: " + itemDto.getQuantity());
             }
             
             OrderItem item = new OrderItem();

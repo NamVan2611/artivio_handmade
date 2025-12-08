@@ -20,7 +20,19 @@ export default function CartPage() {
 
   useEffect(() => {
     const cart = JSON.parse(localStorage.getItem('cart') || '[]')
-    setItems(cart)
+    // Filter out invalid items (missing required fields)
+    const validItems = cart.filter((item: CartItemType) => 
+      item && 
+      typeof item.id === 'number' && 
+      typeof item.name === 'string' && 
+      typeof item.price === 'number' && 
+      typeof item.quantity === 'number'
+    )
+    setItems(validItems)
+    // Update localStorage with cleaned data
+    if (validItems.length !== cart.length) {
+      localStorage.setItem('cart', JSON.stringify(validItems))
+    }
   }, [])
 
   const updateQuantity = (id: number, newQuantity: number) => {
@@ -41,7 +53,7 @@ export default function CartPage() {
     localStorage.setItem('cart', JSON.stringify(updated))
   }
 
-  const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0)
+  const subtotal = items.reduce((s, i) => s + (i.price || 0) * i.quantity, 0)
 
   if (items.length === 0) {
     return (
@@ -74,7 +86,7 @@ export default function CartPage() {
                 <img src={item.imageUrl || 'https://picsum.photos/120'} alt={item.name} className="w-20 h-20 rounded-lg object-cover" />
                 <div className="flex-1">
                   <div className="font-medium text-[#181411] dark:text-gray-200">{item.name}</div>
-                  <div className="text-sm text-primary font-semibold">{item.price.toLocaleString()} ₫</div>
+                  <div className="text-sm text-primary font-semibold">{(item.price || 0).toLocaleString()} ₫</div>
                 </div>
                 <div className="flex items-center gap-3">
                   <button 
@@ -98,7 +110,7 @@ export default function CartPage() {
                   </button>
                 </div>
                 <div className="font-bold text-lg w-24 text-right text-[#181411] dark:text-gray-200">
-                  {(item.price * item.quantity).toLocaleString()} ₫
+                  {((item.price || 0) * item.quantity).toLocaleString()} ₫
                 </div>
               </div>
             ))}

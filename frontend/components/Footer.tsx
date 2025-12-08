@@ -1,37 +1,36 @@
 export default function Footer() {
   return (
-    <footer className="border-t border-gray-200 dark:border-gray-700 mt-10 py-10 text-sm">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer>
+      <div className="container" style={{padding: '2rem 0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem'}}>
         <div>
-          <h3 className="font-bold text-base mb-2">Handmade Crafts</h3>
-          <p className="text-gray-600 dark:text-gray-400">Vẻ đẹp từ đôi tay nghệ nhân.</p>
+          <div className="font-semibold">ARTIVIO Handmade</div>
+          <p style={{fontSize: '14px', color: '#666', marginTop: '.5rem'}}>Sản phẩm thủ công độc đáo.</p>
         </div>
         <div>
-          <h3 className="font-bold text-base mb-2">Liên kết</h3>
-          <ul className="space-y-2 text-gray-600 dark:text-gray-400">
-            <li><a className="hover:text-primary transition-colors" href="#">Chính sách đổi trả</a></li>
-            <li><a className="hover:text-primary transition-colors" href="#">Câu hỏi thường gặp</a></li>
-            <li><a className="hover:text-primary transition-colors" href="#">Chính sách bảo mật</a></li>
+          <div className="font-medium">Thông tin</div>
+          <ul style={{marginTop: '.5rem', fontSize: '14px', color: '#444', lineHeight: 1.8, listStyle: 'none'}}>
+            <li>Về chúng tôi</li>
+            <li>Chính sách</li>
+            <li>Liên hệ</li>
           </ul>
         </div>
         <div>
-          <h3 className="font-bold text-base mb-2">Liên hệ</h3>
-          <ul className="space-y-2 text-gray-600 dark:text-gray-400">
-            <li>Email: contact@handmade.vn</li>
-            <li>Phone: 0123 456 789</li>
+          <div className="font-medium">Hỗ trợ</div>
+          <ul style={{marginTop: '.5rem', fontSize: '14px', color: '#444', lineHeight: 1.8, listStyle: 'none'}}>
+            <li>Hướng dẫn mua hàng</li>
+            <li>Theo dõi đơn hàng</li>
           </ul>
         </div>
         <div>
-          <h3 className="font-bold text-base mb-2">Theo dõi chúng tôi</h3>
-          <div className="flex space-x-4 text-gray-600 dark:text-gray-400">
-            <a className="hover:text-primary transition-colors" href="#">Facebook</a>
-            <a className="hover:text-primary transition-colors" href="#">Instagram</a>
-            <a className="hover:text-primary transition-colors" href="#">Pinterest</a>
+          <div className="font-medium">Theo dõi</div>
+          <div style={{marginTop: '.5rem', display: 'flex', gap: '1rem', fontSize: '14px'}}>
+            <a href="#" style={{color: '#444'}}>Facebook</a>
+            <a href="#" style={{color: '#444'}}>Instagram</a>
           </div>
         </div>
       </div>
-      <div className="text-center text-gray-500 dark:text-gray-500 mt-10 pt-6 border-t border-gray-200 dark:border-gray-700">
-        © 2024 Handmade Crafts. All rights reserved.
+      <div style={{textAlign: 'center', padding: '1rem 0', borderTop: '1px solid #eee', fontSize: '12px', color: '#666'}}>
+        © 2025 ARTIVIO — All rights reserved.
       </div>
     </footer>
   );
